@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NYO Home &amp; Household Tools</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="images/nyo-favicon.svg">
+    <link rel="shortcut icon" href="images/nyo-favicon.svg">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,600,700,800">
+    <link media="all" type="text/css" rel="stylesheet" href="css/bootstrap.min.css">
+    <link media="all" type="text/css" rel="stylesheet" href="css/customer.css?v=16">
+    <style>
+        :root {
+            --nyo-glass: rgba(255, 255, 255, 0.14);
+            --nyo-glass-border: rgba(251, 191, 36, 0.42);
+            --nyo-neon: #38bdf8;
+            --nyo-gold: #fbbf24;
+            --nyo-blue: #1d4ed8;
+            --nyo-blue-dark: #303abd;
+            --nyo-ink: #f8fafc;
+            --nyo-muted: #cbd5e1;
+        }
+
+        html,
+        body.customer-body {
+            min-height: 100%;
+            overflow-x: hidden;
+            color: #e2e8f0;
+            position: relative;
+            background: #090d12 !important;
+        }
+
+        body.customer-body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            min-height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(9, 13, 18, 0.55) 0%, rgba(9, 13, 18, 0.72) 100%),
+                url('images/bg0.jpg') center top / 100% 100% no-repeat;
+            image-rendering: -webkit-optimize-contrast;
+        }
+
+        .ny-top-ribbon {
+            background: linear-gradient(90deg, #1d4ed8, #f59e0b, #2563eb, #f59e0b);
+            background-size: 260% 100%;
+            animation: nyRibbonMove 7s linear infinite;
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            text-align: center;
+            padding: 6px 12px;
+            position: relative;
+            z-index: 2;
+        }
+        @keyframes nyRibbonMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .cust-header,
+        .household-page-wrap {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cust-header {
+            background: rgba(15, 23, 42, 0.90) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.25) !important;
+        }
+        .cust-header .logo-main { color: #f8fafc !important; }
+        .cust-header .logo-sub { color: #fbbf24 !important; }
+
+        .ny-nav-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .ny-nav-btn {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px !important;
+            border-radius: 999px !important;
+            font-size: 12px !important;
+            font-weight: 800 !important;
+            text-decoration: none !important;
+            transition: transform 0.24s ease, box-shadow 0.24s ease;
+        }
+        .ny-nav-btn::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 45%;
+            height: 200%;
+            background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+            transform: rotate(18deg);
+            animation: nyNavShimmer 3.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .ny-nav-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+        .ny-nav-icon {
+            display: inline-block;
+            animation: nyIconFloat 2.4s ease-in-out infinite;
+        }
+        .ny-nav-store {
+            background: rgba(15, 23, 42, 0.88) !important;
+            color: #fde68a !important;
+            border: 1px solid rgba(251, 191, 36, 0.75) !important;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+        }
+        .ny-nav-profile {
+            background: linear-gradient(135deg, #1d4ed8 0%, #303abd 100%) !important;
+            color: #e0f2fe !important;
+            border: 1px solid #38bdf8 !important;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
+        }
+        .ny-nav-cart {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+            color: #0f172a !important;
+            border: 1px solid #fef08a !important;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+            animation: nyCartPulse 2.4s ease-in-out infinite;
+        }
+        .ny-nav-cart.cart-bounce {
+            animation: nyCartBounce 0.48s ease;
+        }
+
+        @keyframes nyNavShimmer {
+            0% { left: -75%; }
+            45% { left: 145%; }
+            100% { left: 145%; }
+        }
+        @keyframes nyIconFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-2px) rotate(-6deg); }
+        }
+        @keyframes nyCartPulse {
+            0%, 100% { box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); }
+            50% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.85); }
+        }
+        @keyframes nyCartBounce {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.16); }
+            100% { transform: scale(1); }
+        }
+
+        .household-page-wrap {
+            max-width: 1140px;
+            margin: 24px auto 64px;
+            padding: 20px 16px;
+            background: var(--nyo-glass) !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--nyo-glass-border) !important;
+            border-radius: 16px;
+        }
+
+        .household-header-card {
+            position: relative;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.68);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .household-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .household-title-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1d4ed8, #f59e0b);
+            border: 1px solid #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
+            animation: nyIconFloat 2.8s ease-in-out infinite;
+        }
+
+        .household-header-card h2 {
+            margin: 0 0 4px;
+            font-weight: 800;
+            font-size: 26px;
+            color: var(--nyo-gold) !important;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+            letter-spacing: -0.3px;
+        }
+
+        .member-perk-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #fde68a;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(23, 37, 84, 0.78);
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(251, 191, 36, 0.55);
+        }
+
+        .manage-tools-btn {
+            border-radius: 10px;
+            font-weight: 700;
+            padding: 8px 16px;
+            border: 1px solid rgba(251, 191, 36, 0.65);
+            background: rgba(23, 37, 84, 0.85);
+            color: #fde68a !important;
+            transition: all 0.25s ease;
+        }
+        .manage-tools-btn:hover {
+            transform: translateY(-2px);
+            background: #1d4ed8;
+            color: #ffffff !important;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+        }
+
+        .household-toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .search-box-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .search-box-wrap .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+
+        .household-toolbar input,
+        .household-toolbar select {
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(30, 41, 59, 0.92);
+            color: #f8fafc;
+            font-size: 14px;
+            transition: all 0.25s ease;
+        }
+        .household-toolbar input {
+            width: 100%;
+            padding: 8px 14px 8px 40px;
+        }
+        .household-toolbar input::placeholder { color: #94a3b8; }
+        .household-toolbar select {
+            padding: 6px 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .household-toolbar input:focus,
+        .household-toolbar select:focus {
+            outline: none;
+            border-color: var(--nyo-gold);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22);
+        }
+
+        .filter-pills-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .filter-pill {
+            color: #cbd5e1 !important;
+            background: rgba(15, 23, 42, 0.68) !important;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .filter-pill:hover {
+            color: #ffffff !important;
+            border-color: rgba(251, 191, 36, 0.75) !important;
+        }
+        .filter-pill.active {
+            color: #0f172a !important;
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%) !important;
+            border-color: #fef08a !important;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.65);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        @keyframes nyToolFloat {
+            0%, 100% { transform: translateY(0px); border-color: rgba(251, 191, 36, 0.45); }
+            50% { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.85); }
+        }
+
+        .tool-card {
+            position: relative;
+            overflow: hidden;
+            background: transparent !important;
+            border: 1px solid rgba(251, 191, 36, 0.55) !important;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 20px rgba(2, 6, 23, 0.4);
+            color: #f8fafc !important;
+            animation: nyToolFloat 3.6s ease-in-out infinite;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .tool-card:hover {
+            transform: translateY(-6px);
+            border-color: #fde68a !important;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4), 0 0 18px rgba(245, 158, 11, 0.4) !important;
+        }
+
+        .tool-card-img-wrap {
+            width: 100%;
+            height: 166px;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .tool-card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.45s ease;
+        }
+        .tool-card:hover .tool-card-img-wrap img {
+            transform: scale(1.08);
+        }
+
+        .tool-discount-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #dc2626, #f59e0b);
+            border: 1px solid #fef08a;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            z-index: 2;
+        }
+
+        .tool-card-body {
+            padding: 13px 14px 14px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .tool-type {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+            margin-bottom: 4px;
+        }
+
+        .tool-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #f8fafc;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+            margin-bottom: 6px;
+            min-height: 38px;
+            line-height: 1.35;
+        }
+
+        .tool-price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-bottom: 11px;
+        }
+
+        .tool-old-price {
+            font-size: 12px;
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+
+        .tool-price {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fde047 !important;
+            text-shadow: 0 0 8px rgba(245, 158, 11, 0.55), 0 1px 6px rgba(0, 0, 0, 0.75);
+        }
+
+        .tool-add-btn {
+            margin-top: auto;
+            width: 100%;
+            background: rgba(23, 37, 84, 0.88) !important;
+            color: #fde68a !important;
+            border: 1px solid rgba(251, 191, 36, 0.75) !important;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 999px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .tool-add-btn:hover,
+        .tool-add-btn.added-state {
+            background: #1d4ed8 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+        }
+
+        .tool-fallback-box {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            background: rgba(15, 23, 42, 0.75);
+        }
+
+        .nyo-toast {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            background: rgba(15, 23, 42, 0.95);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+            transform: translateY(24px) scale(0.95);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.32s ease;
+            z-index: 9999;
+            border-left: 4px solid #fbbf24;
+        }
+        .nyo-toast.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        @media (max-width: 1100px) { .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 640px)  {
+            .household-page-wrap { margin: 16px 12px 48px; }
+            .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        }
+    </style>
+</head>
+<body class="customer-body">
+
+<div class="ny-top-ribbon">HAPPY NEW YEAR 2027 — 40% OFF TOOLS + MEMBER 10% CHECKOUT PERK</div>
+
+<header class="cust-header">
+    <div class="container">
+        <div class="row header-row">
+            <div class="col-md-5 logo-col">
+                <a href="member-store.html" class="logo-link">
+                    <span class="logo-mark">🛒</span>
+                    <div>
+                        <div class="logo-main">NYO</div>
+                        <div class="logo-sub">GROCERY</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-7 ny-nav-actions">
+                <a href="member-store.html" class="ny-nav-btn ny-nav-store">
+                    <span class="ny-nav-icon">🏪</span>
+                    <span>Member Store</span>
+                </a>
+                <a href="member.html" class="ny-nav-btn ny-nav-profile">
+                    <span class="ny-nav-icon">👑</span>
+                    <span>Member Profile</span>
+                </a>
+                <a href="customer-home.html" class="ny-nav-btn ny-nav-cart" id="headerCartBtn">
+                    <span class="ny-nav-icon">🎆</span>
+                    <span>Cart (<span id="cartCount">0</span>)</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="household-page-wrap">
+    <div class="household-header-card">
+        <div class="household-title-wrap">
+            <div class="household-title-icon">🧰</div>
+            <div>
+                <h2>Home &amp; Household Tools</h2>
+                <div class="member-perk-line" id="memberPerkSub">🔥 40% NY OFF + Member 10% OFF at checkout.</div>
+            </div>
+        </div>
+        <a href="manage-product.html" class="btn manage-tools-btn">Manage Tools</a>
+    </div>
+
+    <div class="household-toolbar">
+        <div class="search-box-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="toolSearch" placeholder="Search tools (hammer, drill, mop, pan, bulb...)">
+        </div>
+        <select id="toolTypeFilter">
+            <option value="all">All Types</option>
+            <option value="hand-tools">Hand Tools</option>
+            <option value="power-tools">Power Tools</option>
+            <option value="cleaning">Cleaning</option>
+            <option value="kitchen">Kitchenware</option>
+            <option value="electrical">Electrical</option>
+            <option value="storage">Storage</option>
+        </select>
+    </div>
+
+    <div class="filter-pills-row" id="filterPills">
+        <button type="button" class="filter-pill active" data-type="all">✨ All</button>
+        <button type="button" class="filter-pill" data-type="hand-tools">🔨 Hand Tools</button>
+        <button type="button" class="filter-pill" data-type="power-tools">⚡ Power Tools</button>
+        <button type="button" class="filter-pill" data-type="cleaning">🧹 Cleaning</button>
+        <button type="button" class="filter-pill" data-type="kitchen">🍳 Kitchenware</button>
+        <button type="button" class="filter-pill" data-type="electrical">💡 Electrical</button>
+        <button type="button" class="filter-pill" data-type="storage">📦 Storage</button>
+    </div>
+
+    <div class="tools-grid" id="toolsGrid">
+        <div class="text-center text-muted" style="grid-column:1/-1;padding:34px;font-weight:600;">Loading tools...</div>
+    </div>
+</div>
+
+<div class="nyo-toast" id="nyoToast">
+    <span>✓</span>
+    <span id="nyoToastText">Added to cart</span>
+</div>
+
+<script src="js/packages/jquery.min.js"></script>
+<script src="js/custom/common.js"></script>
+<script>
+$(function () {
+    var CART_KEY = 'gsms_customer_cart_v1';
+    var SESSION_KEY = 'gsms_current_user_v1';
+    var LAST_SHOP_KEY = 'gsms_last_shop_page_v1';
+    var NY_DISCOUNT_PERCENT = 40;
+    var ALL_TOOLS = [];
+    var toastTimer = null;
+
+    var TYPE_LABELS = {
+        'hand-tools': 'Hand Tools',
+        'power-tools': 'Power Tools',
+        'cleaning': 'Cleaning',
+        'kitchen': 'Kitchenware',
+        'electrical': 'Electrical',
+        'storage': 'Storage'
+    };
+
+    var TOOL_IMAGE_MAP = [
+        { keys: ['hammer'], file: 'Claw-Hammer.jpg' },
+        { keys: ['screwdriver'], file: 'Screwdriver-Set.jpg' },
+        { keys: ['wrench'], file: 'Adjustable-Wrench.jpg' },
+        { keys: ['tape'], file: 'Measuring-Tape.jpg' },
+        { keys: ['drill'], file: 'Cordless-Drill.jpg' },
+        { keys: ['glue'], file: 'Electric-Glue-Gun.jpg' },
+        { keys: ['mop'], file: 'mop.jpg' },
+        { keys: ['microfiber', 'cloth'], file: 'Microfiber-Cloth-Pack.jpg' },
+        { keys: ['broom', 'dustpan'], file: 'dustpan.jpg' },
+        { keys: ['pan'], file: 'pan.jpg' },
+        { keys: ['knife'], file: 'Stainless-Knife-Set.jpg' },
+        { keys: ['extension', 'cord', 'socket'], file: 'Extension.jpg' },
+        { keys: ['flashlight', 'torch'], file: 'LED-Flashlight.jpg' },
+        { keys: ['bulb'], file: 'LED-Bulb-Pack.jpg' },
+        { keys: ['tool box', 'toolbox'], file: 'Plastic-Tool-Box.jpg' },
+        { keys: ['storage', 'bin'], file: 'Stackable-Storage-Bin.jpg' }
+    ];
+
+    function getApiCandidates() {
+        var list = [];
+        var h = window.location.hostname || '';
+        var params = new URLSearchParams(window.location.search || '');
+        var qApi = params.get('api');
+        if (qApi && qApi.indexOf('informational-nasa-b.lare.com') === -1) {
+            list.push(qApi.replace(/\/+$/, ''));
+        }
+        if (h === '127.0.0.1' || h === 'localhost') {
+            list.push('http://127.0.0.1:5050');
+            list.push('http://127.0.0.1:5000');
+        }
+        if (typeof apiBaseUrl === 'string' && apiBaseUrl && apiBaseUrl.indexOf('informational-nasa-b.lare.com') === -1) {
+            list.push(apiBaseUrl.replace(/\/+$/, ''));
+        }
+        if (!list.length) list.push('http://127.0.0.1:5050');
+        return list.filter(function (v, i) { return list.indexOf(v) === i; });
+    }
+
+    var API_CANDIDATES = getApiCandidates();
+
+    function escapeHtml(v) {
+        return $('<div>').text(v == null ? '' : String(v)).html();
+    }
+
+    function money(v) {
+        if (typeof formatKs === 'function') return formatKs(v);
+        return Math.round(parseFloat(v) || 0).toLocaleString('en-US') + ' Ks';
+    }
+
+    function getDiscountedPrice(price) {
+        var orig = parseFloat(price) || 0;
+        return Math.round(orig * (1 - NY_DISCOUNT_PERCENT / 100));
+    }
+
+    function showToast(msg) {
+        $('#nyoToastText').text(msg);
+        $('#nyoToast').addClass('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            $('#nyoToast').removeClass('show');
+        }, 1800);
+    }
+
+    function resolveToolImage(tool) {
+        var raw = (tool.image_path || tool.image || '').trim();
+        if (raw && raw.indexOf('data:') === 0) return raw;
+        if (raw && /^https?:\/\//i.test(raw)) return raw;
+
+        var name = (tool.name || '').toLowerCase();
+        for (var i = 0; i < TOOL_IMAGE_MAP.length; i++) {
+            var entry = TOOL_IMAGE_MAP[i];
+            var matched = entry.keys.some(function (k) { return name.indexOf(k) !== -1; });
+            if (matched) return 'images/tool/' + entry.file;
+        }
+
+        if (raw) {
+            var clean = raw.replace(/^\/+/, '');
+            return clean.indexOf('images/') === 0 ? clean : 'images/tool/' + clean;
+        }
+        return 'images/bg.jpg';
+    }
+
+    function getCart() {
+        try {
+            var arr = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function updateCartBadge(shouldBounce) {
+        var count = getCart().reduce(function (sum, item) {
+            return sum + (parseInt(item.quantity, 10) || 1);
+        }, 0);
+        $('#cartCount').text(count);
+        if (shouldBounce) {
+            var $btn =$('#headerCartBtn');
+            $btn.removeClass('cart-bounce');
+            void $btn[0].offsetWidth;
+            $btn.addClass('cart-bounce');
+        }
+    }
+
+    function renderTools() {
+        var q = ($('#toolSearch').val() || '').trim().toLowerCase();
+        var tFilter = $('#toolTypeFilter').val() || 'all';
+
+        var filtered = ALL_TOOLS.filter(function (t) {
+            var rawType = (t.type || t.tool_type || '').toLowerCase();
+            var matchType = (tFilter === 'all') || (rawType === tFilter);
+            var matchText = !q ||
+                (t.name || '').toLowerCase().indexOf(q) !== -1 ||
+                rawType.indexOf(q) !== -1;
+            return matchType && matchText;
+        });
+
+        if (!filtered.length) {
+            $('#toolsGrid').html('<div class="text-center" style="grid-column:1/-1;padding:34px;font-weight:600;color:#cbd5e1;background:rgba(15,23,42,0.65);border-radius:14px;">No matching tools found.</div>');
+            return;
+        }
+
+        var html = filtered.map(function (t, idx) {
+            var id = t.tool_id || t.id;
+            var rawType = t.type || t.tool_type || '';
+            var label = TYPE_LABELS[rawType] || rawType || 'Tool';
+            var imgSrc = resolveToolImage(t);
+            var origPrice = parseFloat(t.price) || 0;
+            var salePrice = getDiscountedPrice(origPrice);
+            var delay = (idx % 5) * 0.25;
+
+            return '<div class="tool-card" style="animation-delay:' + delay + 's;">' +
+                '<div class="tool-card-img-wrap">' +
+                    '<span class="tool-discount-badge">-40% NY</span>' +
+                    '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(t.name) + '" onerror="this.outerHTML=\'<div class=tool-fallback-box>🧰</div>\';">' +
+                '</div>' +
+                '<div class="tool-card-body">' +
+                    '<div class="tool-type">' + escapeHtml(label) + '</div>' +
+                    '<div class="tool-name">' + escapeHtml(t.name) + '</div>' +
+                    '<div class="tool-price-row">' +
+                        '<span class="tool-old-price">' + money(origPrice) + '</span>' +
+                        '<div class="tool-price">' + money(salePrice) + '</div>' +
+                    '</div>' +
+                    '<button type="button" class="tool-add-btn add-tool-btn" data-id="' + id + '">+ Add</button>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+
+        $('#toolsGrid').html(html);
+    }
+
+    function loadTools(idx) {
+        if (idx >= API_CANDIDATES.length) {
+            $('#toolsGrid').html('<div class="text-center text-danger" style="grid-column:1/-1;padding:28px;">Cannot load tools from /getTools.</div>');
+            return;
+        }
+        $.get(API_CANDIDATES[idx] + '/getTools')
+            .done(function (rows) {
+                ALL_TOOLS = Array.isArray(rows) ? rows : [];
+                renderTools();
+            })
+            .fail(function () {
+                loadTools(idx + 1);
+            });
+    }
+
+    $(document).on('click', '.filter-pill', function () {
+        var type = $(this).data('type');$('.filter-pill').removeClass('active');
+        $(this).addClass('active');$('#toolTypeFilter').val(type);
+        renderTools();
+    });
+
+    $('#toolTypeFilter').on('change', function () {
+        var val = $(this).val();
+        $('.filter-pill').removeClass('active');$('.filter-pill[data-type="' + val + '"]').addClass('active');
+        renderTools();
+    });
+
+    $('#toolSearch').on('input', renderTools);
+
+    $(document).on('click', '.add-tool-btn', function () {
+        var id = Number($(this).data('id'));
+        var tool = ALL_TOOLS.find(function (t) { return Number(t.tool_id || t.id) === id; });
+        if (!tool) return;
+
+        var origPrice = parseFloat(tool.price) || 0;
+        var salePrice = getDiscountedPrice(origPrice);
+
+        var cart = getCart();
+        var existing = cart.find(function (c) { return c.is_tool && Number(c.tool_id || c.product_id) === id; });
+        if (existing) {
+            existing.quantity = (parseInt(existing.quantity, 10) || 1) + 1;
+            existing.price_per_unit = salePrice;
+            existing.original_price = origPrice;
+            existing.discount_percent = NY_DISCOUNT_PERCENT;
+        } else {
+            cart.push({
+                product_id: null,
+                tool_id: id,
+                is_tool: true,
+                name: tool.name,
+                price_per_unit: salePrice,
+                original_price: origPrice,
+                discount_percent: NY_DISCOUNT_PERCENT,
+                quantity: 1
+            });
+        }
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        localStorage.setItem(LAST_SHOP_KEY, 'member-household.html');
+        updateCartBadge(true);
+        showToast(tool.name + ' (-40% NY) added to cart!');
+
+        var $btn = $(this);$btn.addClass('added-state').text('Added ✓');
+        setTimeout(function () {
+            $btn.removeClass('added-state').text('+ Add');
+        }, 750);
+    });
+
+    try {
+        var u = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (u && u.name) {
+            $('#memberPerkSub').text('🔥 ' + u.name + ' — 40% NY OFF + Member 10% OFF at checkout.');
+        }
+    } catch (e) {}
+
+    updateCartBadge(false);
+    loadTools(0);
+});
+</script>
+</body>
+</html>

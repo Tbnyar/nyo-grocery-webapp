@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> GSMS - Sales Dashboard </title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <link rel="icon" type="image/svg+xml" href="images/nyo-favicon.svg">
+    <link rel="shortcut icon" href="images/nyo-favicon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/material-design-iconic-font/2.2.0/css/material-design-iconic-font.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,300,500,600,700,800">
+    <link media="all" type="text/css" rel="stylesheet" href="css/bootstrap.min.css">
+    <link media="all" type="text/css" rel="stylesheet" href="css/style.css?v=1.0">
+    <link media="all" type="text/css" rel="stylesheet" href="css/sidebar-menu.css?v=1.0">
+    <link media="all" type="text/css" rel="stylesheet" href="css/custom.css?v=1.3.3">
+    <link media="all" type="text/css" rel="stylesheet" href="css/admin-theme.css?v=7">
+    <style>
+        .container {
+            background: transparent !important;
+            background-color: transparent !important;
+            width: 100%;
+            max-width: 1240px;
+        }
+        .box-info.full h2 {
+            color: #f8fafc !important;
+            font-weight: 800;
+            margin: 0 0 14px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: rgba(59, 76, 86, 0.82) !important;
+            border: 1px solid rgba(148, 163, 184, 0.30) !important;
+            border-left: 4px solid #38bdf8 !important;
+            border-radius: 10px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+        .kpi-card.green { border-left-color: #2563eb !important; }
+        .kpi-card.orange { border-left-color: #f59e0b !important; }
+        .kpi-card.purple { border-left-color: #8b5cf6 !important; }
+        .kpi-card.teal { border-left-color: #06b6d4 !important; }
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #cbd5e1 !important;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #f8fafc !important;
+        }
+
+        .dash-main-grid {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .dash-card {
+            background: rgba(15, 23, 42, 0.84) !important;
+            border: 1px solid rgba(148, 163, 184, 0.30) !important;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+            color: #f8fafc !important;
+            margin-bottom: 18px;
+        }
+        .dash-card:last-child { margin-bottom: 0; }
+        .dash-card h3 {
+            margin: 0 0 14px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #f8fafc !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ml-section-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .ml-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(37, 99, 235, 0.25);
+            color: #93c5fd;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+        .ml-badge.warn {
+            background: rgba(245, 158, 11, 0.22);
+            color: #fde68a;
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+        .ml-bars {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 10px;
+            align-items: end;
+            height: 170px;
+            padding: 14px 8px 8px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .ml-bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+            gap: 6px;
+        }
+        .ml-bar-val {
+            font-size: 10px;
+            font-weight: 700;
+            color: #e2e8f0;
+            white-space: nowrap;
+        }
+        .ml-bar {
+            width: 100%;
+            max-width: 44px;
+            min-height: 8px;
+            border-radius: 6px 6px 2px 2px;
+            background: linear-gradient(180deg, #38bdf8, #1e3a8a);
+            transition: height 0.4s ease;
+        }
+        .ml-bar-date { font-size: 10px; color: #94a3b8; font-weight: 600; }
+        .ml-model-row {
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .ml-model-row strong { color: #f8fafc; }
+        .ml-meta { color: #cbd5e1 !important; font-size: 12px; margin-top: 3px; }
+        .rank-badge {
+            display: inline-flex;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            background: #2563eb;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .member-code-pill {
+            display: inline-block;
+            background: rgba(37, 99, 235, 0.28);
+            color: #93c5fd;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .pw-hash-text {
+            font-family: monospace;
+            font-size: 12px;
+            color: #fde68a;
+            max-width: 190px;
+            display: inline-block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .member-status-active { color: #38bdf8; font-weight: 700; }
+
+        @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .dash-main-grid, .ml-section-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body class="tooltips">
+<div class="container">
+
+    <div class="header content rows-content-header">
+        <nav class="admin-nav-row">
+            <a href="sales-dashboard.html" class="admin-nav-btn active">Sales Dashboard</a>
+            <a href="index.html" class="admin-nav-btn">Orders</a>
+            <a href="manage-product.html" class="admin-nav-btn">Products</a>
+            <a href="shop.html" class="admin-nav-btn">Store</a>
+            <a href="customer.html" class="admin-nav-btn">Customer Storefront</a>
+        </nav>
+    </div>
+
+    <div class="right content-page">
+        <div class="body content rows scroll-y">
+            <div class="box-info full" id="taskFormContainer">
+                <h2>Sales Dashboard</h2>
+                <div class="panel-body pt-0">
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value" id="kpiOrders">0</div></div>
+                        <div class="kpi-card green"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kpiRevenue">0 Ks</div></div>
+                        <div class="kpi-card teal"><div class="kpi-label">Today's Sales</div><div class="kpi-value" id="kpiTodaySales">0 Ks</div></div>
+                        <div class="kpi-card orange"><div class="kpi-label">Items Sold</div><div class="kpi-value" id="kpiItems">0</div></div>
+                        <div class="kpi-card purple"><div class="kpi-label">Avg Order Value</div><div class="kpi-value" id="kpiAvg">0 Ks</div></div>
+                    </div>
+
+                    <div class="dash-main-grid">
+                        <div class="dash-card">
+                            <h3><span>&#128200; Revenue by Category</span></h3>
+                            <div style="position:relative;height:280px;"><canvas id="categoryChart"></canvas></div>
+                        </div>
+                        <div class="dash-card">
+                            <h3><span>&#9733; Top Selling Products</span></h3>
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="topProductsTable">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:40px">#</th>
+                                            <th>Product</th>
+                                            <th style="width:65px">Qty</th>
+                                            <th style="width:110px">Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ml-section-grid">
+                        <div class="dash-card">
+                            <h3>
+                                <span>&#129302; 7-Day Revenue Forecast (ML)</span>
+                                <span class="ml-badge" id="forecastStatusBadge">Ridge Regression</span>
+                            </h3>
+                            <div class="ml-bars" id="mlForecastBars">
+                                <div class="text-muted" style="grid-column:1/-1;text-align:center;align-self:center;">Loading forecast...</div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-condensed table-bordered" id="mlForecastTable" style="margin-bottom:0;">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th style="text-align:right;">Predicted Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="dash-card">
+                            <h3>
+                                <span>&#9881; ML Model Status</span>
+                                <span class="ml-badge warn" id="mlHealthBadge">Checking...</span>
+                            </h3>
+                            <div class="ml-model-row">
+                                <strong>sales_model.pkl</strong> (Sales Forecasting)
+                                <div class="ml-meta" id="salesModelMeta">Checking model status...</div>
+                            </div>
+                            <div class="ml-model-row">
+                                <strong>basket_rules.pkl</strong> (Frequently Bought Together)
+                                <div class="ml-meta" id="basketModelMeta">Checking model status...</div>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                                <button type="button" class="btn btn-success btn-sm" id="retrainModelsBtn">Retrain Models</button>
+                                <button type="button" class="btn btn-default btn-sm" id="refreshMlBtn">Refresh ML</button>
+                            </div>
+                            <div class="alert alert-info" id="mlActionMsg" style="display:none;margin-top:10px;padding:8px 10px;font-size:12px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="dash-card">
+                        <h3><span>&#128260; Recent Orders</span></h3>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped" id="recentOrdersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th style="text-align:right;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="dash-card" id="membersStatusCard">
+                        <h3>
+                            <span>&#128101; Members</span>
+                            <span class="ml-badge" id="membersCountBadge">0 members</span>
+                        </h3>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover" id="membersStatusTable" style="margin-bottom:0;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:70px;">ID</th>
+                                        <th style="width:120px;">Code</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th style="width:245px;">Password</th>
+                                        <th style="width:140px;">Status</th>
+                                        <th style="width:90px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="8" class="text-center text-muted">Loading members...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/packages/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/custom/common.js"></script>
+<script src="js/custom/sales-dashboard.js"></script>
+<script>
+$(function () {
+    var USERS_KEY = 'gsms_users_v1';
+    var API_BASE = (typeof apiBaseUrl !== 'undefined' && apiBaseUrl)
+        ? apiBaseUrl.replace(/\/+$/, '')
+        : (window.location.protocol + '//' + window.location.hostname + ':5050');
+
+    function fmtKs(val) {
+        if (typeof formatKs === 'function') return formatKs(val);
+        return Math.round(parseFloat(val) || 0).toLocaleString('en-US') + ' Ks';
+    }
+    function esc(v) {
+        return $('<div>').text(v == null ? '' : String(v)).html();
+    }
+
+    function loadMlForecast() {
+        $.get(API_BASE + '/predictSales?days=7')
+            .done(function (res) {
+                var rows = (res && Array.isArray(res.forecast)) ? res.forecast : [];
+                if (!rows.length) {
+                    $('#mlForecastBars').html('<div class="text-muted" style="grid-column:1/-1;text-align:center;align-self:center;">No forecast data.</div>');
+                    $('#mlForecastTable tbody').html('<tr><td colspan="2" class="text-center text-muted">No forecast data</td></tr>');
+                    return;
+                }
+                var maxVal = Math.max.apply(null, rows.map(function (r) { return parseFloat(r.predicted_revenue) || 0; })) || 1;
+                var barsHtml = rows.map(function (r) {
+                    var v = parseFloat(r.predicted_revenue) || 0;
+                    var pct = Math.max(8, Math.round((v / maxVal) * 100));
+                    var shortDate = (r.date || '').slice(5);
+                    var shortVal = (v >= 1000) ? Math.round(v / 1000) + 'k' : Math.round(v);
+                    return '<div class="ml-bar-col">' +
+                        '<span class="ml-bar-val">' + shortVal + '</span>' +
+                        '<div class="ml-bar" style="height:' + pct + '%;" title="' + esc(r.date) + ': ' + fmtKs(v) + '"></div>' +
+                        '<span class="ml-bar-date">' + esc(shortDate) + '</span>' +
+                    '</div>';
+                }).join('');
+                $('#mlForecastBars').html(barsHtml);
+
+                var tableHtml = rows.map(function (r) {
+                    return '<tr><td>' + esc(r.date) + '</td><td style="text-align:right;font-weight:700;">' + fmtKs(r.predicted_revenue) + '</td></tr>';
+                }).join('');
+                $('#mlForecastTable tbody').html(tableHtml);
+            })
+            .fail(function () {
+                $('#mlForecastBars').html('<div class="text-danger" style="grid-column:1/-1;text-align:center;align-self:center;">Failed to load /predictSales</div>');
+            });
+    }
+
+    function loadMlStatus() {
+        $.get(API_BASE + '/mlStatus')
+            .done(function (res) {
+                var models = (res && res.models) || {};
+                var sm = models['sales_model.pkl'] || {};
+                var bm = models['basket_rules.pkl'] || {};
+                $('#salesModelMeta').text(sm.exists ? ('Trained: ' + (sm.trained_at || '-') + ' (' + sm.size_bytes + ' bytes)') : 'Not trained yet');
+                $('#basketModelMeta').text(bm.exists ? ('Trained: ' + (bm.trained_at || '-') + ' (' + bm.size_bytes + ' bytes)') : 'Not trained yet');
+                if (sm.exists && bm.exists) $('#mlHealthBadge').removeClass('warn').text('Trained & Ready');
+                else $('#mlHealthBadge').addClass('warn').text('Needs Training');
+            })
+            .fail(function () {
+                $('#mlHealthBadge').addClass('warn').text('API Offline');
+                $('#salesModelMeta, #basketModelMeta').text('Could not reach /mlStatus on port 5050');
+            });
+    }
+
+    function renderMembers(list) {
+        var rows = Array.isArray(list) ? list : [];
+        $('#membersCountBadge').text(rows.length + (rows.length === 1 ? ' member' : ' members'));
+        if (!rows.length) {
+            $('#membersStatusTable tbody').html('<tr><td colspan="8" class="text-center text-muted">No members found.</td></tr>');
+            return;
+        }
+        var html = rows.map(function (m) {
+            var id = m.member_id || m.id || '';
+            var code = m.member_code || (id ? ('NYO-M' + String(id).padStart(4, '0')) : '-');
+            var status = m.status ? String(m.status) : 'Active (10% OFF)';
+            var plain = m.password_plain || m.password || '';
+            var pwHtml = plain
+                ? '<span class="pw-hash-text" data-pw="' + esc(plain) + '">••••••••</span> ' +
+                  '<button type="button" class="btn btn-xs btn-default toggle-hash-btn">Show</button>'
+                : '<span style="color:#94a3b8;" title="Only hashed before column existed">Not set</span>';
+
+            return '<tr>' +
+                '<td>' + (id ? '#' + esc(id) : '-') + '</td>' +
+                '<td><span class="member-code-pill">' + esc(code) + '</span></td>' +
+                '<td>' + esc(m.name || '-') + '</td>' +
+                '<td>' + esc(m.email || '-') + '</td>' +
+                '<td>' + esc(m.phone || '-') + '</td>' +
+                '<td>' + pwHtml + '</td>' +
+                '<td><span class="member-status-active">' + esc(status) + '</span></td>' +
+                '<td>' +
+                    (id
+                        ? '<button type="button" class="btn btn-xs btn-danger delete-member-btn" data-id="' + esc(id) + '" data-name="' + esc(m.name || m.email || code) + '">Delete</button>'
+                        : '-') +
+                '</td>' +
+            '</tr>';
+        }).join('');
+        $('#membersStatusTable tbody').html(html);
+    }
+
+    $(document).on('click', '.toggle-hash-btn', function () {
+        var $btn = $(this);
+        var $span = $btn.siblings('.pw-hash-text');
+        var pw = $span.attr('data-pw') || '';
+        if ($btn.text() === 'Show') {
+            $span.text(pw);
+            $btn.text('Hide');
+        } else {
+            $span.text('••••••••');
+            $btn.text('Show');
+        }
+    });
+
+    $(document).on('click', '.delete-member-btn', function () {
+        var $btn = $(this);
+        var memberId = $btn.data('id');
+        var label = $btn.data('name') || ('#' + memberId);
+        if (!memberId) return;
+        if (!confirm('Delete member ' + label + ' (#' + memberId + ')?')) return;
+
+        $btn.prop('disabled', true).text('...');
+        $.post(API_BASE + '/deleteMember', { member_id: memberId })
+            .done(function () {
+                try {
+                    var cached = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+                    if (Array.isArray(cached)) {
+                        cached = cached.filter(function (u) {
+                            return String(u.member_id || u.id || '') !== String(memberId);
+                        });
+                        localStorage.setItem(USERS_KEY, JSON.stringify(cached));
+                    }
+                } catch (e) {}
+                loadMembers();
+            })
+            .fail(function (xhr) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.error) || 'Failed to delete member.';
+                alert(msg);
+                $btn.prop('disabled', false).text('Delete');
+            });
+    });
+
+    function loadMembers() {
+        $.get(API_BASE + '/getMembers')
+            .done(function (list) {
+                if (Array.isArray(list)) {
+                    try { localStorage.setItem(USERS_KEY, JSON.stringify(list)); } catch (e) {}
+                    renderMembers(list);
+                } else {
+                    renderMembers([]);
+                }
+            })
+            .fail(function () {
+                try { renderMembers(JSON.parse(localStorage.getItem(USERS_KEY) || '[]')); }
+                catch (e) { renderMembers([]); }
+            });
+    }
+
+    $('#refreshMlBtn').on('click', function () {
+        loadMlStatus();
+        loadMlForecast();
+        loadMembers();
+    });
+
+    $('#retrainModelsBtn').on('click', function () {
+        var $btn = $(this).prop('disabled', true).text('Retraining...');
+        $('#mlActionMsg').hide();
+        $.post(API_BASE + '/retrainModels')
+            .done(function (res) {
+                $('#mlActionMsg').removeClass('alert-danger').addClass('alert-info')
+                    .text((res && res.message) || 'Models retrained successfully.').show();
+                loadMlStatus();
+                loadMlForecast();
+            })
+            .fail(function () {
+                $('#mlActionMsg').removeClass('alert-info').addClass('alert-danger')
+                    .text('Retrain failed. Add /retrainModels route to server.py and restart Flask.').show();
+            })
+            .always(function () {
+                $btn.prop('disabled', false).text('Retrain Models');
+            });
+    });
+
+    loadMlStatus();
+    loadMlForecast();
+    loadMembers();
+});
+</script>
+</body>
+</html>

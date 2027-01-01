@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Member Area — NYO Grocery</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="images/nyo-favicon.svg">
+    <link rel="shortcut icon" href="images/nyo-favicon.svg">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,600,700,800">
+    <link media="all" type="text/css" rel="stylesheet" href="css/bootstrap.min.css">
+    <link media="all" type="text/css" rel="stylesheet" href="css/customer.css?v=16">
+    <style>
+        html,
+        body.customer-body {
+            min-height: 100vh;
+            position: relative;
+            background: #090d12 !important;
+            color: #e2e8f0 !important;
+        }
+        body.customer-body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(9, 13, 18, 0.58) 0%, rgba(9, 13, 18, 0.82) 100%),
+                url('images/bg0.jpg') center top / cover no-repeat;
+        }
+        .ny-top-ribbon {
+            background: linear-gradient(90deg, #1d4ed8, #f59e0b, #2563eb, #f59e0b);
+            background-size: 260% 100%;
+            animation: nyRibbonMove 7s linear infinite;
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            text-align: center;
+            padding: 6px 12px;
+        }
+        @keyframes nyRibbonMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        .cust-header {
+            background: rgba(15, 23, 42, 0.92) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+        }
+        .cust-header .logo-main { color: #f8fafc !important; }
+        .cust-header .logo-sub { color: #34d399 !important; }
+        .member-page-wrap {
+            max-width: 960px;
+            margin: 28px auto 54px;
+            padding: 0 14px;
+            position: relative;
+            z-index: 1;
+        }
+        .member-card {
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            margin-bottom: 22px;
+        }
+        .member-perk-pill {
+            display: inline-block;
+            padding: 4px 13px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(251, 191, 36, 0.75);
+            color: #fde68a;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .member-hero {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            margin-bottom: 20px;
+        }
+        .avatar-box {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: 3px solid #fbbf24;
+            background: linear-gradient(135deg, #1d4ed8, #0f172a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+        }
+        .avatar-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        .avatar-initials {
+            font-size: 32px;
+            font-weight: 900;
+            color: #fde047;
+        }
+        .member-hero-info h2 {
+            margin: 0 0 4px;
+            font-weight: 800;
+            color: #38bdf8;
+        }
+        .member-hero-info p {
+            margin: 0 0 10px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+        .avatar-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .member-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        @media (max-width: 640px) {
+            .member-stats-grid { grid-template-columns: 1fr; }
+        }
+        .stat-box {
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .stat-label { font-size: 12px; color: #94a3b8; }
+        .stat-val { font-size: 20px; font-weight: 800; color: #fde047; margin-top: 2px; }
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+        }
+        .info-table td {
+            padding: 11px 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+            font-size: 14px;
+        }
+        .info-table td:first-child { color: #94a3b8; width: 180px; }
+        .info-table td:last-child { color: #f8fafc; font-weight: 600; text-align: right; }
+        .code-badge {
+            display: inline-block;
+            background: #1d4ed8;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .edit-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+        @media (max-width: 720px) {
+            .edit-form-grid { grid-template-columns: 1fr; }
+        }
+        .edit-form-grid .full-span { grid-column: 1 / -1; }
+        .edit-form-grid label {
+            display: block;
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .edit-form-grid .form-control {
+            background: rgba(15, 23, 42, 0.9) !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(148, 163, 184, 0.35) !important;
+        }
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+        .section-head-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .section-head-row h3 {
+            margin: 0;
+            color: #fbbf24;
+            font-weight: 800;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .history-table th,
+        .history-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        .history-table th {
+            color: #fde68a;
+            background: rgba(30, 41, 59, 0.85);
+            font-weight: 700;
+        }
+        .history-items-sub {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.5);
+        }
+        .toast-note {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="customer-body">
+
+<div class="ny-top-ribbon">MEMBER AREA — 10% EXTRA MEMBER DISCOUNT + PROFILE &amp; ORDER HISTORY</div>
+
+<header class="cust-header">
+    <div class="container">
+        <div class="row header-row">
+            <div class="col-md-6 logo-col">
+                <a href="member-store.html" class="logo-link">
+                    <span class="logo-mark">🛒</span>
+                    <div>
+                        <div class="logo-main">NYO</div>
+                        <div class="logo-sub">GROCERY</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6" style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;">
+                <a href="member-store.html" class="btn btn-default btn-sm">← Storefront</a>
+                <a href="member-household.html" class="btn btn-default btn-sm">🧰 Tools</a>
+                <a href="customer-home.html" class="btn btn-info btn-sm">🛒 My Cart (<span id="headerCartCount">0</span>)</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="member-page-wrap">
+    <!-- Profile & Photo Card -->
+    <div class="member-card">
+        <span class="member-perk-pill">🔥 10% OFF Member Active</span>
+
+        <div class="member-hero">
+            <div class="avatar-box" id="avatarBox">
+                <img id="avatarImg" alt="Member Avatar">
+                <span class="avatar-initials" id="avatarInitials">M</span>
+            </div>
+            <div class="member-hero-info">
+                <h2 id="heroTitle">Welcome, Member!</h2>
+                <p id="heroSubtitle">You are logged in to your NYO Grocery member account.</p>
+                <div class="avatar-actions">
+                    <label class="btn btn-warning btn-sm" for="photoInput" style="margin:0;color:#0f172a;font-weight:700;cursor:pointer;">
+                        📷 Upload Photo
+                    </label>
+                    <input type="file" id="photoInput" accept="image/*" style="display:none;">
+                    <button type="button" class="btn btn-default btn-sm" id="removePhotoBtn">Remove Photo</button>
+                    <button type="button" class="btn btn-default btn-sm" id="copyCodeBtn">Copy Code</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="member-stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-val" id="statOrdersCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Total Spent</div>
+                <div class="stat-val" id="statTotalSpent">0 Ks</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Member Tier</div>
+                <div class="stat-val" id="statTier">Silver (-10%)</div>
+            </div>
+        </div>
+
+        <table class="info-table">
+            <tr><td>Member ID</td><td id="infoMemberId">-</td></tr>
+            <tr><td>Private Code</td><td><span class="code-badge" id="infoCode">-</span></td></tr>
+            <tr><td>Name</td><td id="infoName">-</td></tr>
+            <tr><td>Email</td><td id="infoEmail">-</td></tr>
+            <tr><td>Phone</td><td id="infoPhone">-</td></tr>
+            <tr><td>Delivery Address</td><td id="infoAddress">Not set</td></tr>
+            <tr><td>Payment Method</td><td id="infoPayment">Cash</td></tr>
+        </table>
+
+        <div id="editProfilePanel" style="display:none;border-top:1px solid rgba(148,163,184,0.2);padding-top:16px;">
+            <h4 style="color:#fde68a;font-weight:700;margin:0 0 6px;">Edit Member Details</h4>
+            <form id="profileForm">
+                <div class="edit-form-grid">
+                    <div>
+                        <label for="editName">Full Name</label>
+                        <input type="text" id="editName" class="form-control" required>
+                    </div>
+                    <div>
+                        <label for="editPhone">Phone</label>
+                        <input type="tel" id="editPhone" class="form-control">
+                    </div>
+                    <div>
+                        <label for="editPayment">Preferred Payment</label>
+                        <select id="editPayment" class="form-control">
+                            <option value="Cash">Cash on Delivery</option>
+                            <option value="KBZPay">KBZPay</option>
+                            <option value="WavePay">WavePay</option>
+                            <option value="Card">Card</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="editNote">Delivery Note (optional)</label>
+                        <input type="text" id="editNote" class="form-control" placeholder="e.g. Call before arrival">
+                    </div>
+                    <div class="full-span">
+                        <label for="editAddress">Delivery Address</label>
+                        <input type="text" id="editAddress" class="form-control" placeholder="Street, Township, City">
+                    </div>
+                </div>
+                <div class="action-row">
+                    <button type="submit" class="btn btn-success">Save Profile</button>
+                    <button type="button" class="btn btn-default" id="cancelEditBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="action-row">
+            <a href="member-store.html" class="btn btn-primary">Start Shopping</a>
+            <button type="button" class="btn btn-warning" id="toggleEditBtn" style="color:#0f172a;font-weight:700;">Edit Profile</button>
+            <button type="button" class="btn btn-danger" id="logoutBtn">Logout</button>
+        </div>
+
+        <div class="alert alert-success toast-note" id="profileMsg"></div>
+    </div>
+
+    <!-- Order History Card -->
+    <div class="member-card">
+        <div class="section-head-row">
+            <h3>📜 Order History</h3>
+            <button type="button" class="btn btn-default btn-sm" id="refreshOrdersBtn">↻ Refresh</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="history-table" id="orderHistoryTable">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th style="width:100px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="orderHistoryBody">
+                    <tr><td colspan="6" class="text-center" style="color:#94a3b8;">Loading orders...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="js/packages/jquery.min.js"></script>
+<script src="js/custom/common.js"></script>
+<script>
+$(function () {
+    var SESSION_KEY = 'gsms_current_user_v1';
+    var USERS_KEY = 'gsms_users_v1';
+    var CART_KEY = 'gsms_customer_cart_v1';
+    var ORDERS_CACHE_KEY = 'gsms_member_orders_cache_v1';
+
+    var user = null;
+    try { user = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { user = null; }
+    if (!user || !user.email) {
+        window.location.href = 'customer.html';
+        return;
+    }
+
+    var API_BASE = (typeof apiBaseUrl !== 'undefined' && apiBaseUrl)
+        ? apiBaseUrl.replace(/\/+$/, '')
+        : (window.location.protocol + '//' + window.location.hostname + ':5050');
+
+    function esc(v) { return $('<div>').text(v == null ? '' : String(v)).html(); }
+    function money(n) { return Math.round(parseFloat(n) || 0).toLocaleString('en-US') + ' Ks'; }
+
+    function avatarStorageKey() {
+        return 'gsms_member_avatar_' + String(user.email || user.member_id || 'user').toLowerCase();
+    }
+
+    function getAvatar() {
+        try { return localStorage.getItem(avatarStorageKey()) || ''; } catch (e) { return ''; }
+    }
+
+    function setAvatar(dataUrl) {
+        try {
+            if (dataUrl) localStorage.setItem(avatarStorageKey(), dataUrl);
+            else localStorage.removeItem(avatarStorageKey());
+        } catch (e) {}
+        renderAvatar();
+    }
+
+    function renderAvatar() {
+        var img = getAvatar();
+        var name = (user.name || user.email || 'M').trim();
+        var initials = name.split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase() || 'M';
+        $('#avatarInitials').text(initials);
+        if (img) {
+            $('#avatarImg').attr('src', img).show();
+            $('#avatarInitials').hide();
+        } else {
+            $('#avatarImg').hide().attr('src', '');
+            $('#avatarInitials').show();
+        }
+    }
+
+    function syncCartCount() {
+        try {
+            var cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+            var count = Array.isArray(cart)
+                ? cart.reduce(function (s, i) { return s + (parseInt(i.quantity, 10) || 1); }, 0)
+                : 0;
+            $('#headerCartCount').text(count);
+        } catch (e) {}
+    }
+
+    function showNotice(msg, isErr) {
+        var $el = $('#profileMsg');
+        $el.removeClass('alert-success alert-danger')
+            .addClass(isErr ? 'alert-danger' : 'alert-success')
+            .text(msg)
+            .stop(true, true)
+            .fadeIn(160);
+        clearTimeout(window.__memberNoticeTimer);
+        window.__memberNoticeTimer = setTimeout(function () { $el.fadeOut(300); }, 2600);
+    }
+
+    function renderProfile() {
+        var memberId = user.member_id || user.id || '-';
+        var code = user.private_code || ('NYO-M' + String(memberId).padStart(4, '0'));
+        $('#heroTitle').text('Welcome, ' + (user.name || 'Member') + '!');
+        $('#infoMemberId').text('#' + memberId);
+        $('#infoCode').text(code);
+        $('#infoName').text(user.name || '-');
+        $('#infoEmail').text(user.email || '-');
+        $('#infoPhone').text(user.phone || '-');
+        $('#infoAddress').text(user.address || 'Not set');
+        $('#infoPayment').text(user.payment_method || 'Cash');
+
+        $('#editName').val(user.name || '');
+        $('#editPhone').val(user.phone || '');
+        $('#editAddress').val(user.address || '');
+        $('#editPayment').val(user.payment_method || 'Cash');
+        $('#editNote').val(user.delivery_note || '');
+        renderAvatar();
+    }
+
+    function persistUser() {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        try {
+            var list = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+            if (Array.isArray(list)) {
+                var idx = list.findIndex(function (u) { return u.email === user.email; });
+                if (idx >= 0) list[idx] = Object.assign({}, list[idx], user);
+                else list.push(user);
+                localStorage.setItem(USERS_KEY, JSON.stringify(list));
+            }
+        } catch (e) {}
+    }
+
+    $('#photoInput').on('change', function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+            var image = new Image();
+            image.onload = function () {
+                var canvas = document.createElement('canvas');
+                var size = 240;
+                canvas.width = size;
+                canvas.height = size;
+                var ctx = canvas.getContext('2d');
+                var minSide = Math.min(image.width, image.height);
+                var sx = (image.width - minSide) / 2;
+                var sy = (image.height - minSide) / 2;
+                ctx.drawImage(image, sx, sy, minSide, minSide, 0, 0, size, size);
+                setAvatar(canvas.toDataURL('image/jpeg', 0.82));
+                showNotice('Profile photo updated!', false);
+            };
+            image.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        this.value = '';
+    });
+
+    $('#removePhotoBtn').on('click', function () {
+        setAvatar('');
+        showNotice('Profile photo removed.', false);
+    });
+
+    $('#copyCodeBtn').on('click', function () {
+        var code = $('#infoCode').text().trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(function () {});
+        }
+        showNotice('Copied private code: ' + code, false);
+    });
+
+    $('#toggleEditBtn').on('click', function () { $('#editProfilePanel').slideToggle(180); });
+    $('#cancelEditBtn').on('click', function () { $('#editProfilePanel').slideUp(180); });
+
+    $('#profileForm').on('submit', function (e) {
+        e.preventDefault();
+        user.name = ($('#editName').val() || '').trim() || user.name;
+        user.phone = ($('#editPhone').val() || '').trim();
+        user.address = ($('#editAddress').val() || '').trim();
+        user.payment_method = $('#editPayment').val() || 'Cash';
+        user.delivery_note = ($('#editNote').val() || '').trim();
+        persistUser();
+        renderProfile();
+        $('#editProfilePanel').slideUp(180);
+        showNotice('Member profile saved!', false);
+    });
+
+    $('#logoutBtn').on('click', function () {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = 'customer.html';
+    });
+
+    var LATEST_ORDERS = [];
+
+    function getCachedOrders() {
+        try {
+            var all = JSON.parse(localStorage.getItem(ORDERS_CACHE_KEY) || '{}');
+            var key = String(user.email || user.member_id || '').toLowerCase();
+            return Array.isArray(all[key]) ? all[key] : [];
+        } catch (e) { return []; }
+    }
+
+    function renderOrders(orders) {
+        LATEST_ORDERS = Array.isArray(orders) ? orders : [];
+        var totalSpent = LATEST_ORDERS.reduce(function (sum, o) {
+            return sum + (parseFloat(o.total_price || o.grand_total || o.total) || 0);
+        }, 0);
+
+        $('#statOrdersCount').text(LATEST_ORDERS.length);
+        $('#statTotalSpent').text(money(totalSpent));
+        if (totalSpent >= 300000) $('#statTier').text('Gold (-10%)');
+        else if (totalSpent >= 100000) $('#statTier').text('VIP (-10%)');
+        else $('#statTier').text('Silver (-10%)');
+
+        if (!LATEST_ORDERS.length) {
+            $('#orderHistoryBody').html('<tr><td colspan="6" class="text-center" style="color:#94a3b8;">No orders yet. Start shopping to see your order history!</td></tr>');
+            return;
+        }
+
+        var html = LATEST_ORDERS.map(function (o, idx) {
+            var oid = o.order_id || o.id || (idx + 1);
+            var dateStr = o.order_date || o.created_at || o.date || o.datetime || 'Recent';
+            var total = parseFloat(o.total_price || o.grand_total || o.total) || 0;
+            var items = Array.isArray(o.items) ? o.items : (Array.isArray(o.order_details) ? o.order_details : []);
+            var summary = items.length
+                ? items.map(function (it) { return (it.name || it.product_name || 'Item') + ' x' + (it.quantity || 1); }).join(', ')
+                : (o.items_summary || 'Grocery Order');
+
+            return '<tr>' +
+                '<td><strong>#' + esc(oid) + '</strong></td>' +
+                '<td>' + esc(dateStr) + '</td>' +
+                '<td><div class="history-items-sub">' + esc(summary) + '</div></td>' +
+                '<td><strong style="color:#fde047;">' + money(total) + '</strong></td>' +
+                '<td><span class="status-pill">' + esc(o.status || 'Completed') + '</span></td>' +
+                '<td><button type="button" class="btn btn-xs btn-info reorder-btn" data-idx="' + idx + '">Reorder</button></td>' +
+            '</tr>';
+        }).join('');
+
+        $('#orderHistoryBody').html(html);
+    }
+
+    $('#orderHistoryBody').on('click', '.reorder-btn', function () {
+        var idx = parseInt($(this).data('idx'), 10);
+        var ord = LATEST_ORDERS[idx];
+        if (!ord) return;
+
+        var cart = [];
+        try {
+            cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+            if (!Array.isArray(cart)) cart = [];
+        } catch (e) { cart = []; }
+
+        var items = Array.isArray(ord.items) ? ord.items : (Array.isArray(ord.order_details) ? ord.order_details : []);
+        if (items.length) {
+            items.forEach(function (it) {
+                cart.push({
+                    product_id: it.product_id || null,
+                    tool_id: it.tool_id || null,
+                    is_tool: Boolean(it.is_tool),
+                    name: it.name || it.product_name || 'Item',
+                    price_per_unit: parseFloat(it.price_per_unit) || 0,
+                    quantity: Math.max(1, parseInt(it.quantity, 10) || 1)
+                });
+            });
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            syncCartCount();
+            showNotice('Order items added back to cart!', false);
+        } else {
+            window.location.href = 'member-store.html';
+        }
+    });
+
+    function loadOrders() {
+        var cached = getCachedOrders();
+        var memberId = user.member_id || user.id || '';
+        var email = (user.email || '').toLowerCase();
+        var name = (user.name || '').toLowerCase();
+
+        $.get(API_BASE + '/getAllOrders')
+            .done(function (rows) {
+                if (!Array.isArray(rows)) { renderOrders(cached); return; }
+                var mine = rows.filter(function (r) {
+                    var rMid = String(r.member_id || '');
+                    var rEmail = String(r.email || r.customer_email || '').toLowerCase();
+                    var rName = String(r.customer_name || '').toLowerCase();
+                    return (memberId && rMid === String(memberId)) ||
+                        (email && rEmail === email) ||
+                        (name && rName === name);
+                });
+                renderOrders(mine.length ? mine : cached);
+            })
+            .fail(function () {
+                renderOrders(cached);
+            });
+    }
+
+    $('#refreshOrdersBtn').on('click', loadOrders);
+
+    renderProfile();
+    syncCartCount();
+    loadOrders();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> GSMS - Products </title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <link rel="icon" type="image/svg+xml" href="images/nyo-favicon.svg">
+    <link rel="shortcut icon" href="images/nyo-favicon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/material-design-iconic-font/2.2.0/css/material-design-iconic-font.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,300,600,700">
+    <link media="all" type="text/css" rel="stylesheet" href="css/bootstrap.min.css">
+    <link media="all" type="text/css" rel="stylesheet" href="css/style.css?v=1.0">
+    <link media="all" type="text/css" rel="stylesheet" href="css/sidebar-menu.css?v=1.0">
+    <link media="all" type="text/css" rel="stylesheet" href="css/custom.css?v=1.3.3">
+    <link media="all" type="text/css" rel="stylesheet" href="css/admin-theme.css?v=7">
+    <style>
+        .manage-panels-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 8px;
+        }
+        .manage-panel-card {
+            background: rgba(59, 76, 86, 0.84);
+            border: 1px solid rgba(148, 163, 184, 0.30);
+            border-radius: 10px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+            color: #f8fafc;
+        }
+        .manage-panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .manage-panel-head h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .manage-panel-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .manage-panel-actions .btn {
+            margin: 0 !important;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .prod-thumb-img,
+        .tool-thumb-img {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.65);
+            display: inline-block;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .prod-thumb-img:hover,
+        .tool-thumb-img:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
+        }
+        @media (max-width: 1080px) {
+            .manage-panels-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="tooltips">
+    <div class="container">
+
+        <div class="header content rows-content-header">
+            <nav class="admin-nav-row">
+                <a href="sales-dashboard.html" class="admin-nav-btn">Sales Dashboard</a>
+                <a href="index.html" class="admin-nav-btn">Orders</a>
+                <a href="manage-product.html" class="admin-nav-btn active">Products</a>
+                <a href="shop.html" class="admin-nav-btn">Store</a>
+                <a href="customer.html" class="admin-nav-btn">Customer Storefront</a>
+            </nav>
+        </div>
+
+        <div class="right content-page">
+            <div class="body content rows scroll-y">
+                <div class="box-info full" id="taskFormContainer">
+                    <h2>Manage Products &amp; Tools</h2>
+                    <div class="panel-body pt-0">
+                        <div class="manage-panels-grid">
+
+                            <div class="manage-panel-card">
+                                <div class="manage-panel-head">
+                                    <h3>Manage Products</h3>
+                                    <div class="manage-panel-actions">
+                                        <button type="button" class="btn btn-primary btn-sm" id="openAddProductBtn">Add New Product</button>
+                                        <a href="shop.html" class="btn btn-success btn-sm">Shop</a>
+                                        <a href="sales-dashboard.html" class="btn btn-info btn-sm">Sales Dashboard</a>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover" id="productsManageTable">
+                                        <thead>
+                                            <tr>
+                                                <th style="width:66px;">Image</th>
+                                                <th>Name</th>
+                                                <th>Unit</th>
+                                                <th>Price Per Unit</th>
+                                                <th style="width:125px;">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td colspan="5" class="text-center text-muted">Loading products...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="manage-panel-card">
+                                <div class="manage-panel-head">
+                                    <h3>Manage Tools</h3>
+                                    <div class="manage-panel-actions">
+                                        <button type="button" class="btn btn-primary btn-sm" id="openAddToolBtn">Add New Tool</button>
+                                        <a href="member-store.html" class="btn btn-info btn-sm">Member Store</a>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover" id="toolsManageTable">
+                                        <thead>
+                                            <tr>
+                                                <th style="width:66px;">Image</th>
+                                                <th>Name</th>
+                                                <th>Type</th>
+                                                <th>Price</th>
+                                                <th style="width:125px;">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td colspan="5" class="text-center text-muted">Loading tools...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title" id="productModalTitle">Add New Product</h4>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="prodIdInput">
+                    <div class="form-group">
+                        <label for="prodNameInput">Name</label>
+                        <input type="text" class="form-control" id="prodNameInput" placeholder="e.g. Milk">
+                    </div>
+                    <div class="form-group">
+                        <label for="prodUomSelect">Unit (UOM)</label>
+                        <select class="form-control" id="prodUomSelect"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodPriceInput">Price Per Unit (Ks)</label>
+                        <input type="number" class="form-control" id="prodPriceInput" min="0" step="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="prodImageFile">Image (optional)</label>
+                        <input type="file" class="form-control" id="prodImageFile" accept="image/*">
+                        <input type="hidden" id="prodImageUrlInput">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="saveProductBtn">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tool Modal -->
+    <div class="modal fade" id="toolModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title" id="toolModalTitle">Add New Tool</h4>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="toolIdInput">
+                    <div class="form-group">
+                        <label for="toolNameInput">Name</label>
+                        <input type="text" class="form-control" id="toolNameInput" placeholder="e.g. Claw Hammer 16oz">
+                    </div>
+                    <div class="form-group">
+                        <label for="toolTypeInput">Type</label>
+                        <select class="form-control" id="toolTypeInput">
+                            <option value="hand-tools">hand-tools</option>
+                            <option value="power-tools">power-tools</option>
+                            <option value="cleaning">cleaning</option>
+                            <option value="kitchen">kitchen</option>
+                            <option value="electrical">electrical</option>
+                            <option value="storage">storage</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="toolPriceInput">Price (Ks)</label>
+                        <input type="number" class="form-control" id="toolPriceInput" min="0" step="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="toolImagePathInput">Image Path</label>
+                        <input type="text" class="form-control" id="toolImagePathInput" placeholder="images/tool/Claw-Hammer.jpg">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="saveToolBtn">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/packages/jquery.min.js"></script>
+    <script src="js/custom/common.js"></script>
+    <script src="js/custom/manage-product.js"></script>
+    <script src="js/packages/bootstrap.min.js"></script>
+</body>
+</html>

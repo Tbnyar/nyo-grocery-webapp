@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> GSMS - Shop </title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="images/nyo-favicon.svg">
+    <link rel="shortcut icon" href="images/nyo-favicon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/material-design-iconic-font/2.2.0/css/material-design-iconic-font.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,300,600,700">
+    <link media="all" type="text/css" rel="stylesheet" href="css/bootstrap.min.css">
+    <link media="all" type="text/css" rel="stylesheet" href="css/style.css?v=1.0">
+    <link media="all" type="text/css" rel="stylesheet" href="css/sidebar-menu.css?v=1.0">
+    <link media="all" type="text/css" rel="stylesheet" href="css/custom.css?v=1.3.3">
+    <link media="all" type="text/css" rel="stylesheet" href="css/admin-theme.css?v=6">
+    <link rel="stylesheet" href="css/admin-theme.css?v=1">
+    <style>
+        .shop-layout {
+            display: flex; align-items: stretch; gap: 0;
+            margin-top: 6px; margin-bottom: 24px;
+            height: 740px; max-height: calc(100vh - 160px); overflow: hidden;
+        }
+        .shop-sidebar {
+            width: 220px; height: 100%; background: #ffffff;
+            border: 1px solid #e0e6ed; border-radius: 8px; padding: 12px 0;
+            overflow-y: auto; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .shop-sidebar.collapsed { display: none; }
+        .shop-sidebar h4 { margin: 4px 0 10px 16px; font-size: 13px; letter-spacing: 1px; color: #1f6f8b; text-transform: uppercase; font-weight: 700; }
+        .category-item { padding: 11px 16px; cursor: pointer; font-size: 13.5px; color: #333; border-left: 3px solid transparent; white-space: nowrap; }
+        .category-item:hover { background: rgba(245, 236, 224, 0.5); }
+        .category-item.active { background: rgba(245, 236, 224, 0.75); color: #0d4a62; border-left-color: #1f6f8b; font-weight: 600; }
+        .shop-main { flex: 1; padding-left: 16px; display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .shop-topbar { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; flex-shrink: 0; flex-wrap: wrap; }
+        .toggle-sidebar-btn { background: #1f6f8b; border: none; color: #fff; font-size: 18px; width: 40px; height: 40px; border-radius: 6px; cursor: pointer; flex-shrink: 0; }
+        .search-wrap { flex: 1; position: relative; min-width: 180px; }
+        .search-wrap input { width: 100%; height: 40px; padding: 6px 40px 6px 38px; border-radius: 20px; border: 1px solid #bbb; font-size: 14px; outline: none; background: #fff; }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #888; font-size: 15px; }
+        .clear-search-btn {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: #1f6f8b; color: #fff; border: none; width: 26px; height: 26px;
+            border-radius: 50%; font-size: 14px; cursor: pointer; display: none; align-items: center; justify-content: center;
+        }
+        .clear-search-btn.show { display: inline-flex; }
+        .shop-scroll-area { flex: 1; overflow-y: auto; padding-right: 6px; }
+        .shop-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; padding-top: 4px; }
+        .product-card { background: #ffffff; border: 1px solid #ddd; border-radius: 8px; padding: 10px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .product-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; background: #f2f2f2; }
+        .product-card .product-name { font-weight: 600; font-size: 13px; margin-bottom: 4px; color: #1f2d3d; min-height: 32px; }
+        .product-card .product-price { font-size: 13px; font-weight: 700; color: #1a73e8; margin-bottom: 4px; }
+        .recommended-badge { display: inline-block; background: #28a745; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 10px; margin-bottom: 6px; }
+        .no-results { grid-column: 1 / -1; text-align: center; padding: 30px 0; color: #777; font-size: 15px; }
+        .card-hidden { display: none !important; }
+        @media (max-width: 1200px) { .shop-grid { grid-template-columns: repeat(4, 1fr); } }
+        @media (max-width: 992px)  { .shop-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px)  {
+            .shop-layout { flex-direction: column; height: auto; max-height: none; overflow: visible; gap: 12px; }
+            .shop-sidebar { width: 100%; height: auto; max-height: 180px; }
+            .shop-main { padding-left: 0; height: auto; }
+            .shop-scroll-area { overflow: visible; padding-right: 0; }
+            .shop-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        /* ===== shop.html Left Sidebar Categories Contrast Fix ===== */
+.shop-sidebar,
+.categories-sidebar,
+aside.sidebar,
+.left-sidebar,
+.sidebar-menu,
+.category-list,
+.nav-pills.nav-stacked {
+    background: rgba(15, 23, 42, 0.94) !important;
+    color: #e2e8f0 !important;
+}
+
+.shop-sidebar .sidebar-title,
+.shop-sidebar h2,
+.shop-sidebar h3,
+.shop-sidebar h4,
+.categories-heading,
+.sidebar-header {
+    color: #38bdf8 !important;
+    opacity: 1 !important;
+}
+
+.shop-sidebar a,
+.shop-sidebar button,
+.categories-sidebar a,
+.sidebar-menu li a,
+.category-list li,
+.category-item {
+    color: #e2e8f0 !important;
+    background: transparent !important;
+    opacity: 1 !important;
+}
+
+.shop-sidebar a:hover,
+.shop-sidebar button:hover,
+.categories-sidebar a:hover,
+.sidebar-menu li a:hover,
+.category-item:hover {
+    color: #ffffff !important;
+    background: rgba(30, 58, 138, 0.55) !important;
+}
+
+.shop-sidebar .active,
+.shop-sidebar .active > a,
+.categories-sidebar .active,
+.sidebar-menu li.active > a,
+.category-item.active {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #1d4ed8 0%, #303abd 100%) !important;
+    border-left: 3px solid #38bdf8 !important;
+    font-weight: 700 !important;
+}
+    </style>
+</head>
+<body class="tooltips">
+<div class="container">
+
+    <div class="header content rows-content-header">
+        <nav class="admin-nav-row">
+            <a href="sales-dashboard.html" class="admin-nav-btn">Sales Dashboard</a>
+            <a href="index.html" class="admin-nav-btn">Orders</a>
+            <a href="manage-product.html" class="admin-nav-btn">Products</a>
+            <a href="shop.html" class="admin-nav-btn active">Store</a>
+            <a href="customer.html" class="admin-nav-btn">Customer Storefront</a>
+        </nav>
+    </div>
+
+    <div class="right content-page">
+        <div class="body content rows scroll-y">
+            <div class="box-info full" id="taskFormContainer">
+                <div class="shop-layout">
+
+                    <aside class="shop-sidebar" id="shopSidebar">
+                        <h4>Categories</h4>
+                        <div class="category-item active" data-category="all">All Products</div>
+                        <div class="category-item" data-category="fruits">Fruits</div>
+                        <div class="category-item" data-category="vegetables">Vegetables</div>
+                        <div class="category-item" data-category="dairy">Dairy &amp; Eggs</div>
+                        <div class="category-item" data-category="meat">Meat &amp; Fish</div>
+                        <div class="category-item" data-category="bakery">Bakery &amp; Grains</div>
+                        <div class="category-item" data-category="pantry">Pantry &amp; Canned</div>
+                        <div class="category-item" data-category="drinks">Drinks</div>
+                        <div class="category-item" data-category="household">Household / Other</div>
+                    </aside>
+
+                    <div class="shop-main">
+                        <div class="shop-topbar">
+                            <button class="toggle-sidebar-btn" id="toggleSidebarBtn" title="Toggle Categories">&#9776;</button>
+                            <div class="search-wrap">
+                                <i class="zmdi zmdi-search search-icon"></i>
+                                <input type="text" id="searchInput" placeholder="Search products...">
+                                <button type="button" class="clear-search-btn" id="clearSearchBtn" title="Clear search">&#10005;</button>
+                            </div>
+                            <a href="order.html" class="btn btn-sm btn-primary">New Order</a>
+                        </div>
+
+                        <div class="shop-scroll-area">
+                            <div class="shop-grid" id="shopGrid"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/packages/jquery.min.js"></script>
+<script src="js/custom/common.js"></script>
+<script src="js/custom/shop.js"></script>
+</body>
+</html>
