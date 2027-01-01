@@ -12,12 +12,18 @@ $(function () {
 
     function getApiCandidates() {
         var list = [];
-        var params = new URLSearchParams(window.location.search || '');
-        var qApi = params.get('api');
+        try {
+            var params = new URLSearchParams(window.location.search || '');
+            var qApi = params.get('api');
+            if (qApi && !isBrokenTunnelUrl(qApi)) {
+                list.push(qApi.trim().replace(/\/+$/, ''));
+            }
+            var saved = localStorage.getItem('gsms_api_base_v1');
+            if (saved && !isBrokenTunnelUrl(saved)) {
+                list.push(saved.trim().replace(/\/+$/, ''));
+            }
+        } catch (e) {}
 
-        if (qApi && !isBrokenTunnelUrl(qApi)) {
-            list.push(qApi.replace(/\/+$/, ''));
-        }
         if (isLocalHost()) {
             list.push('http://127.0.0.1:5050');
             list.push('http://127.0.0.1:5000');
@@ -51,7 +57,7 @@ $(function () {
     }
 
     function normalizeItems(order) {
-        var raw = order.order_details || order.items || order.details || order.products || [];
+        var raw = (order && (order.order_details || order.items || order.details || order.products)) || [];
         if (typeof raw === 'string') {
             try { raw = JSON.parse(raw); } catch (e) { raw = []; }
         }
@@ -133,6 +139,7 @@ $(function () {
         ORDERS_CACHE = Array.isArray(orders) ? orders : [];
         var $table = $('#ordersTable').length ? $('#ordersTable') : $('table').first();
         var $tbody = $table.find('tbody');
+        if (!$tbody.length) return;
 
         if (!ORDERS_CACHE.length) {
             $tbody.html('<tr><td colspan="5" class="text-center">No orders found.</td></tr>');
@@ -168,16 +175,18 @@ $(function () {
     }
 
     function tryFetchOrders(idx) {
+        API_CANDIDATES = getApiCandidates();
         if (idx >= API_CANDIDATES.length) {
             var $tbody = ($('#ordersTable').length ? $('#ordersTable') : $('table').first()).find('tbody');
-            $tbody.html('<tr><td colspan="5" class="text-center text-danger">Cannot connect to Flask API (/getAllOrders).</td></tr>');
+            $tbody.html('<tr><td colspan="5" class="text-center text-danger">Cannot connect to API (/getAllOrders). Check tunnel or ?api= URL.</td></tr>');
             return;
         }
         var base = API_CANDIDATES[idx];
         $.get(base + '/getAllOrders')
             .done(function (response) {
                 ACTIVE_API_BASE = base;
-                renderOrdersTable(response);
+                var list = Array.isArray(response) ? response : ((response && response.orders) || []);
+                renderOrdersTable(list);
             })
             .fail(function () {
                 tryFetchOrders(idx + 1);
@@ -201,24 +210,26 @@ $(function () {
         e.stopPropagation();
         var tr = $(this).closest('tr');
         var order_id = tr.data('id');
+        if (order_id == null || order_id === '') return;
         if (!confirm('Are you sure you want to delete order #' + order_id + '?')) return;
 
         var deleteUrl = (typeof orderDeleteApiUrl === 'string' && orderDeleteApiUrl && !isBrokenTunnelUrl(orderDeleteApiUrl) && !isLocalHost())
             ? orderDeleteApiUrl
             : (ACTIVE_API_BASE + '/deleteOrder');
 
-        if (typeof callApi === 'function' && !isLocalHost()) {
-            callApi('POST', deleteUrl, { order_id: order_id });
-            setTimeout(window.loadOrders, 300);
-        } else {
-            $.post(deleteUrl, { order_id: order_id })
-                .done(function () {
-                    window.loadOrders();
-                })
-                .fail(function () {
-                    alert('Failed to delete order.');
-                });
-        }
+        var req = (typeof callApi === 'function' && !isLocalHost())
+            ? callApi('POST', deleteUrl, { order_id: order_id })
+            : $.post(deleteUrl, { order_id: order_id });
+
+        req.done(function (resp) {
+            if (resp && resp.error) {
+                alert('Failed to delete order: ' + resp.error);
+                return;
+            }
+            window.loadOrders();
+        }).fail(function () {
+            alert('Failed to delete order.');
+        });
     });
 
     window.loadOrders();

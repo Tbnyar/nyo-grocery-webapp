@@ -343,16 +343,24 @@ $(function () {
         ? productListApiUrl
         : '/getProducts';
 
-    $.get(apiUrl, function (response) {
-        if (!response || !response.length) return;
-        allProducts = response;
+    $.get(apiUrl)
+        .done(function (response) {
+            var list = Array.isArray(response) ? response : ((response && response.products) || []);
+            if (!list.length) {
+                $('#featuredGrid').html('<div style="grid-column:1/-1;text-align:center;color:#777;padding:30px 0;">No products found.</div>');
+                return;
+            }
+            allProducts = list;
 
-        renderCategoryTiles("all");
-        renderFeatured("all", "");
-        renderDaily(activeDailyTab);
-        renderMiniRows();
-        updateCartBadge();
-    });
+            renderCategoryTiles("all");
+            renderFeatured("all", "");
+            renderDaily(activeDailyTab);
+            renderMiniRows();
+            updateCartBadge();
+        })
+        .fail(function () {
+            $('#featuredGrid').html('<div style="grid-column:1/-1;text-align:center;color:#c0392b;padding:30px 0;">Unable to load products from API.</div>');
+        });
 
     $(document).on('click', '#dailyTabs .tab-link', function () {
         $('#dailyTabs .tab-link').removeClass('active');

@@ -110,45 +110,52 @@ $(function () {
         }
     }
 
-    $.get(productListApiUrl, function (response) {
-        if (!response || !response.length) return;
+    var productUrl = (typeof productListApiUrl !== "undefined" && productListApiUrl)
+        ? productListApiUrl
+        : "/getProducts";
 
-        var grid = "";
-        var localFallback = "images/milk.jpg";
-
-        $.each(response, function (index, product) {
-            var isRecommended = parseFloat(product.price_per_unit) >= 20;
-
-            var imgSrc = "";
-            if (product.image_url && product.image_url.length > 0) {
-                imgSrc = product.image_url;
-            } else {
-                var localFile = findLocalImage(product.name);
-                if (localFile) imgSrc = "images/" + localFile;
+    $.get(productUrl)
+        .done(function (response) {
+            var list = Array.isArray(response) ? response : ((response && response.products) || []);
+            if (!list.length) {
+                $("#shopGrid").html('<div class="no-results">No products found.</div>');
+                return;
             }
 
-            var fallbackImg = "https://via.placeholder.com/300x200?text=" + encodeURIComponent(product.name || "Product");
-            if (!imgSrc) imgSrc = fallbackImg;
+            var grid = "";
+            var localFallback = "images/nyo-favicon.svg";
 
-            var nextFallback = (imgSrc !== localFallback) ? localFallback : fallbackImg;
-            var onErr = "this.onerror=function(){this.onerror=null;this.src='" + fallbackImg.replace(/'/g, "\\'") + "';};this.src='" + nextFallback.replace(/'/g, "\\'") + "';";
+            $.each(list, function (index, product) {
+                var isRecommended = parseFloat(product.price_per_unit) >= 20;
 
-            var cat = getCategory(product.name);
-            var safeName = escapeHtmlAttr(product.name);
-            var safeImgSrc = escapeHtmlAttr(imgSrc);
-            var safeOnErr = escapeHtmlAttr(onErr);
+                var imgSrc = "";
+                if (product.image_url && product.image_url.length > 0) {
+                    imgSrc = product.image_url;
+                } else {
+                    var localFile = findLocalImage(product.name);
+                    if (localFile) imgSrc = "images/" + localFile;
+                }
 
-            grid += '<div class="product-card" data-name="' + safeName + '" data-cat="' + cat + '">' +
-                '<img src="' + safeImgSrc + '" alt="' + safeName + '" onerror="' + safeOnErr + '">' +
-                (isRecommended ? '<div class="recommended-badge">Recommended</div>' : '') +
-                '<div class="product-name">' + safeName + '</div>' +
-                '<div class="product-price">' + escapeHtmlAttr(formatPriceKs(product.price_per_unit)) + ' / ' + escapeHtmlAttr(product.uom_name) + '</div>' +
-            '</div>';
+                if (!imgSrc) imgSrc = localFallback;
+
+                var safeName = escapeHtmlAttr(product.name);
+                var safeImgSrc = escapeHtmlAttr(imgSrc);
+                var safeUom = escapeHtmlAttr(product.uom_name || "");
+
+                grid += '<div class="product-card" data-name="' + safeName + '" data-cat="' + getCategory(product.name) + '">' +
+                    '<img src="' + safeImgSrc + '" alt="' + safeName + '" onerror="this.onerror=null;this.src=\'images/nyo-favicon.svg\';">' +
+                    (isRecommended ? '<div class="recommended-badge">Recommended</div>' : '') +
+                    '<div class="product-name">' + safeName + '</div>' +
+                    '<div class="product-price">' + escapeHtmlAttr(formatPriceKs(product.price_per_unit)) + (safeUom ? ' / ' + safeUom : '') + '</div>' +
+                '</div>';
+            });
+
+            $("#shopGrid").html(grid);
+            applyFilter();
+        })
+        .fail(function () {
+            $("#shopGrid").html('<div class="no-results">Unable to load products from API.</div>');
         });
-
-        $("#shopGrid").html(grid);
-        applyFilter();
-    });
 
     $(document).on("click", ".category-item", function () {
         $(".category-item").removeClass("active");

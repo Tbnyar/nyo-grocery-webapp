@@ -1,7 +1,6 @@
 var DEFAULT_TUNNEL_API_URL = "https://informational-nasa-ben-theater.trycloudflare.com";
 
 var apiBaseUrl = (function () {
-    // 1. Allow override via ?api=https://... in URL or saved localStorage
     try {
         var params = new URLSearchParams(window.location.search);
         var qApi = params.get("api");
@@ -16,21 +15,20 @@ var apiBaseUrl = (function () {
         }
     } catch (e) {}
 
-    // 2. Local PC development -> use port 5050
     var host = window.location.hostname || "127.0.0.1";
     var protocol = window.location.protocol === "https:" ? "https:" : "http:";
     if (host === "localhost" || host === "127.0.0.1") {
         return protocol + "//" + host + ":5050";
     }
 
-    // 3. LAN IP testing (e.g. 192.168.x.x on same Wi-Fi)
     if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
         return protocol + "//" + host + ":5050";
     }
 
-    // 4. Public ngrok/HTTPS fallback -> always point to Cloudflare API tunnel
     return DEFAULT_TUNNEL_API_URL;
 })();
+
+window.API_BASE_URL = apiBaseUrl;
 
 var productListApiUrl = apiBaseUrl + "/getProducts";
 var uomListApiUrl = apiBaseUrl + "/getUOM";
@@ -53,6 +51,13 @@ function formatNumberNoDecimal(amount) {
     return Math.round(num).toLocaleString("en-US");
 }
 
+function parseNumericValue(val) {
+    if (typeof val === "number") return isFinite(val) ? val : 0;
+    var cleaned = String(val == null ? "" : val).replace(/,/g, "").trim();
+    var num = parseFloat(cleaned);
+    return isNaN(num) ? 0 : num;
+}
+
 function callApi(method, url, data) {
     return $.ajax({
         method: method,
@@ -63,16 +68,20 @@ function callApi(method, url, data) {
 
 function productDropDown(rate) {
     var selector = $("#productList");
+    if (!selector.length) return;
     selector.empty();
     selector.append('<option value="">--Select--</option>');
-    $.get(productListApiUrl, function (response) {
-        if (response) {
+    $.get(productListApiUrl)
+        .done(function (response) {
+            if (!Array.isArray(response)) return;
             $.each(response, function (index, product) {
                 selector.append(
                     '<option value="' + product.product_id + '" data-price="' + product.price_per_unit + '">' +
                     product.name + '</option>'
                 );
             });
-        }
-    });
+        })
+        .fail(function () {
+            selector.append('<option value="" disabled>Failed to load products</option>');
+        });
 }

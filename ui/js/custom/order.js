@@ -1,4 +1,15 @@
 $(function () {
+    var API_BASE = (typeof apiBaseUrl !== 'undefined' && apiBaseUrl)
+        ? apiBaseUrl.replace(/\/+$/, '')
+        : 'http://127.0.0.1:5050';
+    var PRODUCT_LIST_URL = (typeof productListApiUrl !== 'undefined' && productListApiUrl)
+        ? productListApiUrl
+        : (API_BASE + '/getProducts');
+    var ORDER_SAVE_URL = (typeof orderSaveApiUrl !== 'undefined' && orderSaveApiUrl)
+        ? orderSaveApiUrl
+        : (API_BASE + '/insertOrder');
+
+    var ROW_TEMPLATE = null;
 
     function toKsLabel(amount) {
         if (typeof formatKs === "function") return formatKs(amount);
@@ -12,6 +23,22 @@ $(function () {
         return (isNaN(num) ? 0 : Math.round(num)).toString();
     }
 
+    function parseNum(val) {
+        if (typeof parseNumericValue === "function") return parseNumericValue(val);
+        var n = parseFloat(String(val == null ? "" : val).replace(/,/g, ""));
+        return isNaN(n) ? 0 : n;
+    }
+
+    function captureTemplate() {
+        if (ROW_TEMPLATE) return ROW_TEMPLATE;
+        var $first = $('#itemsInOrder .product-box').first();
+        if ($first.length) {
+            ROW_TEMPLATE = $first.clone();
+            ROW_TEMPLATE.removeClass('hidden');
+        }
+        return ROW_TEMPLATE;
+    }
+
     function getOrderRows() {
         var $items = $('#itemsInOrder .product-item');
         if ($items.length) return $items;
@@ -19,19 +46,33 @@ $(function () {
     }
 
     function loadProductsIntoSelect($select) {
-        $.get(productListApiUrl, function (response) {
-            if (!response || !response.length) return;
-            var opts = '<option value="">--Select--</option>';
-            $.each(response, function (i, p) {
-                opts += '<option value="' + p.product_id + '" data-price="' + p.price_per_unit + '">' +
-                    p.name + ' (' + toKsLabel(p.price_per_unit) + ')</option>';
+        $.get(PRODUCT_LIST_URL)
+            .done(function (response) {
+                if (!Array.isArray(response) || !response.length) {
+                    $select.html('<option value="">No products available</option>');
+                    return;
+                }
+                var opts = '<option value="">--Select--</option>';
+                $.each(response, function (i, p) {
+                    opts += '<option value="' + p.product_id + '" data-price="' + p.price_per_unit + '">' +
+                        p.name + ' (' + toKsLabel(p.price_per_unit) + ')</option>';
+                });
+                $select.html(opts);
+            })
+            .fail(function () {
+                $select.html('<option value="">Failed to load products</option>');
             });
-            $select.html(opts);
-        });
     }
 
+    captureTemplate();
+
     $('#addMoreButton').off('click').on('click', function () {
-        var $template = $('.product-box').first().clone();
+        var $source = $('#itemsInOrder .product-box').first().length
+            ? $('#itemsInOrder .product-box').first()
+            : captureTemplate();
+        if (!$source || !$source.length) return;
+
+        var $template = $source.clone();
         $template.removeClass('hidden');
         $template.find('select.cart-product').html('<option value="">Loading...</option>');
         $template.find('.product-price').val(0);
@@ -46,7 +87,7 @@ $(function () {
 
     $(document).on('change', 'select.cart-product', function () {
         var $row = $(this).closest('.product-item, .product-box');
-        var price = parseFloat($(this).find('option:selected').data('price')) || 0;
+        var price = parseNum($(this).find('option:selected').data('price'));
         $row.removeAttr('data-base-price');
         $row.find('.product-price').val(Math.round(price));
         recalcRow($row);
@@ -64,13 +105,23 @@ $(function () {
     });
 
     $(document).on('click', '.remove-row', function () {
-        $(this).closest('.product-item, .product-box').remove();
+        var $rows = $('#itemsInOrder .product-box');
+        var $target = $(this).closest('.product-item, .product-box');
+        if ($rows.length <= 1) {
+            $target.find('select.cart-product').val('');
+            $target.find('.product-price').val(0);
+            $target.find('.product-qty').val(1);
+            $target.find('.product-total').val(0);
+            $target.removeAttr('data-base-price');
+        } else {
+            $target.remove();
+        }
         recalcGrandTotal();
     });
 
     function recalcRow($row) {
-        var price = parseFloat($row.find('.product-price').val()) || 0;
-        var qty = parseFloat($row.find('.product-qty').val()) || 0;
+        var price = parseNum($row.find('.product-price').val());
+        var qty = parseNum($row.find('.product-qty').val());
         var total = Math.round(price * qty);
         $row.find('.product-total').val(total);
     }
@@ -78,7 +129,7 @@ $(function () {
     function recalcGrandTotal() {
         var total = 0;
         getOrderRows().each(function () {
-            total += parseFloat($(this).find('.product-total').val()) || 0;
+            total += parseNum($(this).find('.product-total').val());
         });
         $('#product_grand_total').val(toIntValue(total));
     }
@@ -101,11 +152,11 @@ $(function () {
             var $row = $(this);
             var $select = $row.find('select.cart-product');
             var productId = $select.val();
-            var qty = parseFloat($row.find('.product-qty').val()) || 0;
-            var basePrice = parseFloat($row.attr('data-base-price'));
+            var qty = parseNum($row.find('.product-qty').val());
+            var basePrice = parseNum($row.attr('data-base-price'));
             var unitPrice = isFinite(basePrice) && basePrice > 0
                 ? basePrice
-                : (parseFloat($select.find('option:selected').data('price')) || parseFloat($row.find('.product-price').val()) || 0);
+                : (parseNum($select.find('option:selected').data('price')) || parseNum($row.find('.product-price').val()));
             var itemTotal = Math.round(unitPrice * qty);
 
             if (!productId || qty <= 0) return;
@@ -137,18 +188,20 @@ $(function () {
         isSubmittingOrder = true;
         $('#saveOrder').prop('disabled', true).text('Saving...');
 
-        $.post(orderSaveApiUrl, { data: JSON.stringify(payload) }, function (resp) {
-            if (resp && resp.error) {
-                alert('Failed to save order: ' + resp.error);
+        $.post(ORDER_SAVE_URL, { data: JSON.stringify(payload) })
+            .done(function (resp) {
+                if (resp && resp.error) {
+                    alert('Failed to save order: ' + resp.error);
+                    isSubmittingOrder = false;
+                    $('#saveOrder').prop('disabled', false).text('Save');
+                    return;
+                }
+                window.location.href = 'index.html';
+            })
+            .fail(function () {
+                alert('Failed to save order. Check API connection.');
                 isSubmittingOrder = false;
                 $('#saveOrder').prop('disabled', false).text('Save');
-                return;
-            }
-            window.location.href = 'index.html';
-        }).fail(function () {
-            alert('Failed to save order.');
-            isSubmittingOrder = false;
-            $('#saveOrder').prop('disabled', false).text('Save');
-        });
+            });
     });
 });

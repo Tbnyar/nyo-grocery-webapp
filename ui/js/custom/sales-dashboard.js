@@ -45,6 +45,13 @@ $(function () {
         return (isNaN(num) ? 0 : Math.round(num)).toLocaleString("en-US");
     }
 
+    function parseDetails(raw) {
+        if (typeof raw === "string") {
+            try { raw = JSON.parse(raw); } catch (e) { raw = []; }
+        }
+        return Array.isArray(raw) ? raw : [];
+    }
+
     function isSameLocalDay(dateStr) {
         if (!dateStr) return false;
         var now = new Date();
@@ -71,12 +78,13 @@ $(function () {
     function loadOrders() {
         $.get(ORDER_LIST_URL)
             .done(function (orders) {
-                if (!Array.isArray(orders) || !orders.length) {
+                var list = Array.isArray(orders) ? orders : ((orders && orders.orders) || []);
+                if (!list.length) {
                     renderEmpty();
                     return;
                 }
 
-                var totalOrders = orders.length;
+                var totalOrders = list.length;
                 var totalRevenue = 0;
                 var todaySales = 0;
                 var totalItems = 0;
@@ -84,7 +92,7 @@ $(function () {
                 var productQty = {};
                 var productRevenue = {};
 
-                $.each(orders, function (i, o) {
+                $.each(list, function (i, o) {
                     var orderTotal = parseFloat(
                         o.total != null ? o.total : (o.grand_total != null ? o.grand_total : o.total_price)
                     ) || 0;
@@ -95,10 +103,13 @@ $(function () {
                         todaySales += orderTotal;
                     }
 
-                    var details = Array.isArray(o.order_details) ? o.order_details : [];
+                    var details = parseDetails(o.order_details || o.items || o.details);
                     $.each(details, function (j, d) {
-                        var qty = parseFloat(d.quantity) || 0;
-                        var price = parseFloat(d.total_price) || (qty * (parseFloat(d.price_per_unit) || 0));
+                        var qty = parseFloat(d.quantity != null ? d.quantity : d.qty) || 0;
+                        var price = parseFloat(d.total_price != null ? d.total_price : d.subtotal);
+                        if (isNaN(price)) {
+                            price = qty * (parseFloat(d.price_per_unit != null ? d.price_per_unit : d.price) || 0);
+                        }
                         totalItems += qty;
 
                         var pname = d.product_name || d.item_name || d.name || 'Unknown';
@@ -121,7 +132,7 @@ $(function () {
 
                 renderTopProducts(topArr);
 
-                var recent = orders.slice().reverse().slice(0, 5);
+                var recent = list.slice().reverse().slice(0, 5);
                 renderRecentOrders(recent);
             })
             .fail(function () {

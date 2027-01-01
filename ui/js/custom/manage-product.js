@@ -99,6 +99,7 @@ $(function () {
 
     function renderProductsTable() {
         var $tbody = $('#productsManageTable tbody');
+        if (!$tbody.length) return;
         if (!PRODUCTS.length) {
             $tbody.html('<tr><td colspan="5" class="text-center text-muted">No products found.</td></tr>');
             return;
@@ -123,6 +124,7 @@ $(function () {
 
     function renderToolsTable() {
         var $tbody = $('#toolsManageTable tbody');
+        if (!$tbody.length) return;
         if (!TOOLS.length) {
             $tbody.html('<tr><td colspan="5" class="text-center text-muted">No tools found.</td></tr>');
             return;
@@ -146,7 +148,7 @@ $(function () {
     }
 
     function loadUoms() {
-        $.get(API_BASE + '/getUOM').done(function (rows) {
+        return $.get(API_BASE + '/getUOM').done(function (rows) {
             UOMS = Array.isArray(rows) ? rows : [];
             var opts = UOMS.map(function (u) {
                 var uid = u.uom_id || u.id;
@@ -195,11 +197,13 @@ $(function () {
         $('#productModalTitle').text('Edit Product');
         $('#prodIdInput').val(id);
         $('#prodNameInput').val(p.name || '');
-        $('#prodUomSelect').val(p.uom_id || '');
         $('#prodPriceInput').val(p.price_per_unit || 0);
         $('#prodImageFile').val('');
         $('#prodImageUrlInput').val(p.image_url || '');
-        $('#productModal').modal('show');
+        loadUoms().always(function () {
+            $('#prodUomSelect').val(p.uom_id || '');
+            $('#productModal').modal('show');
+        });
     });
 
     $('#saveProductBtn').on('click', function () {
@@ -218,7 +222,11 @@ $(function () {
 
         function submitProduct() {
             $.post(API_BASE + endpoint, { data: JSON.stringify(payload) })
-                .done(function () {
+                .done(function (resp) {
+                    if (resp && resp.error) {
+                        alert('Failed to save product: ' + resp.error);
+                        return;
+                    }
                     $('#productModal').modal('hide');
                     loadProducts();
                 })
@@ -239,7 +247,11 @@ $(function () {
             }).done(function (res) {
                 if (res && res.image_url) payload.image_url = res.image_url;
                 submitProduct();
-            }).fail(submitProduct);
+            }).fail(function () {
+                if (confirm('Image upload failed. Save product without uploading the new image?')) {
+                    submitProduct();
+                }
+            });
         } else {
             submitProduct();
         }
@@ -289,7 +301,11 @@ $(function () {
 
         var endpoint = id ? '/updateTool' : '/insertTool';
         $.post(API_BASE + endpoint, { data: JSON.stringify(payload) })
-            .done(function () {
+            .done(function (resp) {
+                if (resp && resp.error) {
+                    alert('Failed to save tool: ' + resp.error);
+                    return;
+                }
                 $('#toolModal').modal('hide');
                 loadTools();
             })
